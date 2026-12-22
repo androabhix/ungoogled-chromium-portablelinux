@@ -55,7 +55,9 @@ else
 		} > out/Default/ninja_inputs.txt
 		
         # Dump -t query for every target in the build graph
-        cut -d: -f1 out/Default/ninja_targets.txt | xargs ninja -C out/Default -t query > out/Default/ninja_queries.txt
+        #cut -d: -f1 out/Default/ninja_targets.txt | xargs ninja -C out/Default -t query > out/Default/ninja_queries.txt
+        sed 's/: [^:]*$//' out/Default/ninja_targets.txt | tr '\n' '\0' | xargs -0 ninja -C out/Default -t query > out/Default/ninja_queries.txt
+
 
 		# Archive everything together (including toolchain.ninja files)
         tar -czvf "${_out_dir}/chromium_build_log.tar.gz" \
