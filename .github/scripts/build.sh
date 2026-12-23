@@ -58,6 +58,10 @@ else
         #cut -d: -f1 out/Default/ninja_targets.txt | xargs ninja -C out/Default -t query > out/Default/ninja_queries.txt
         sed 's/: [^:]*$//' out/Default/ninja_targets.txt | tr '\n' '\0' | xargs -0 ninja -C out/Default -t query > out/Default/ninja_queries.txt
 
+		# Recursively list all generated build files inside out/Default
+		ls -lahR out/Default > /tmp/build_files_list.txt
+		mv /tmp/build_files_list.txt out/Default/build_files_list.txt
+
 
 		# Archive everything together (including toolchain.ninja files)
         tar -czvf "${_out_dir}/chromium_build_log.tar.gz" \
@@ -68,8 +72,9 @@ else
             ninja_targets.txt \
             compile_commands.json \
 			ninja_inputs.txt \
-            ninja_queries.txt \
-            args.gn \
+			ninja_queries.txt \
+			build_files_list.txt \
+			args.gn \
             build.ninja \
             .ninja_log \
             .ninja_deps \
@@ -83,6 +88,7 @@ else
             out/Default/ninja_targets.txt \
             out/Default/compile_commands.json \
             out/Default/ninja_inputs.txt \
+			out/Default/build_files_list.txt \
             out/Default/ninja_queries.txt
     fi
 
