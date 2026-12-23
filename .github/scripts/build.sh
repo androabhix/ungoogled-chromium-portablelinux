@@ -41,6 +41,10 @@ else
         ninja -C out/Default -t commands chrome chromedriver > out/Default/build_commands.txt
         ninja -C out/Default -t deps > out/Default/deps.txt
 
+        # Dump all targets and generate compilation database
+        ninja -C out/Default -t targets all > out/Default/ninja_targets.txt
+        ninja -C out/Default -t compdb > out/Default/compile_commands.json
+
 		# Export the complete transitive input graph for chrome and chromedriver
 		{
 		echo "=== INPUTS FOR: chrome ==="
@@ -50,6 +54,14 @@ else
 		ninja -C out/Default -t inputs chromedriver
 		} > out/Default/ninja_inputs.txt
 		
+        # Dump -t query for every target in the build graph
+        #cut -d: -f1 out/Default/ninja_targets.txt | xargs ninja -C out/Default -t query > out/Default/ninja_queries.txt
+        sed 's/: [^:]*$//' out/Default/ninja_targets.txt | tr '\n' '\0' | xargs -0 ninja -C out/Default -t query > out/Default/ninja_queries.txt
+
+		# Recursively list all generated build files inside out/Default
+		ls -lahR out/Default > /tmp/build_files_list.txt
+		mv /tmp/build_files_list.txt out/Default/build_files_list.txt
+
 
 		# Archive everything together (including toolchain.ninja files)
         tar -czvf "${_out_dir}/chromium_build_log.tar.gz" \
@@ -57,12 +69,27 @@ else
             ninja_build.log \
             build_commands.txt \
             deps.txt \
+            ninja_targets.txt \
+            compile_commands.json \
 			ninja_inputs.txt \
-            args.gn \
+			ninja_queries.txt \
+			build_files_list.txt \
+			args.gn \
             build.ninja \
             .ninja_log \
             .ninja_deps \
             $(cd out/Default && find . -name "*.rsp" -o -name "toolchain.ninja")
+            
+            
+            # Remove uncompressed dump files after archiving to free runner disk space
+            rm -f out/Default/ninja_build.log \
+            out/Default/build_commands.txt \
+            out/Default/deps.txt \
+            out/Default/ninja_targets.txt \
+            out/Default/compile_commands.json \
+            out/Default/ninja_inputs.txt \
+			out/Default/build_files_list.txt \
+            out/Default/ninja_queries.txt
     fi
 
     if [ "${_gha_final}" != "true" ] && [ "$rc" -eq 124 ]; then
