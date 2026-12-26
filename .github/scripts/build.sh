@@ -38,8 +38,8 @@ else
 
     if [ "$rc" -eq 0 ]; then
         # Dump GN build graph (default toolchain) and evaluated GN args
-        gn desc out/Default "*" --format=json > out/Default/gn_desc.json
-        gn args out/Default --list > out/Default/gn_args_list.txt
+        ./out/Default/gn desc out/Default "*" --format=json > out/Default/gn_desc.json
+        ./out/Default/gn args out/Default --list > out/Default/gn_args_list.txt
 
         # Dump the static command list
         ninja -C out/Default -t commands chrome chromedriver > out/Default/build_commands.txt
