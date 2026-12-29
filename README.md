@@ -22,5 +22,36 @@ Either of these scripts will create `tar.xz` and `AppImage` files under `build/`
 ### Development
 By default, the build script uses tarball. If you need to use a source tree clone, you can run `scripts/docker-build.sh -c` instead. This may be useful if a tarball for a release isn't available yet.
 
+## Build logs
+#### How to run ninja -t locally without Chromium's source tree
+
+1. Extract the archive into a dummy directory (simulating out/Default):
+``` bash
+mkdir -p ~/chromium_graph/out/Default
+tar -xzvf chromium_build_log.tar.gz -C ~/chromium_graph/out/Default
+```
+
+(The archive contains build.ninja, toolchain.ninja, all obj/**/*.ninja files, .ninja_deps, and .ninja_log.)
+
+2. Run any ninja -t inspection tool directly against that directory using a standard ninja binary:
+```bash
+cd ~/chromium_graph/out/Default
+
+
+# Regenerate compile_commands.json (or target-scoped)
+ninja -t compdb > compile_commands.json
+ninja -t compdb-targets chrome > chrome_compdb.json
+
+# Regenerate all targets, inputs, queries, and commands
+ninja -t targets all > ninja_targets.txt
+ninja -t inputs chrome > ninja_inputs.txt
+ninja -t query chrome > ninja_queries.txt
+ninja -t commands chrome > build_commands.txt
+
+# Regenerate header dependencies from .ninja_deps
+ninja -t deps > deps.txt
+```
+
+
 ## License
 BSD-3-Clause. See [LICENSE](LICENSE)
