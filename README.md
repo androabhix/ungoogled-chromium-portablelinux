@@ -44,9 +44,19 @@ ninja -t compdb-targets chrome > chrome_compdb.json
 
 # Regenerate all targets, inputs, queries, and commands
 ninja -t targets all > ninja_targets.txt
-ninja -t inputs chrome > ninja_inputs.txt
-ninja -t query chrome > ninja_queries.txt
-ninja -t commands chrome > build_commands.txt
+
+{
+    echo "=== INPUTS FOR: chrome ==="
+    ninja -t inputs chrome
+    echo ""
+    echo "=== INPUTS FOR: chromedriver ==="
+    ninja -t inputs chromedriver
+} > ninja_inputs.txt
+
+# ninja -t query chrome > ninja_queries.txt
+sed 's/: [^:]*$//' ./ninja_targets.txt | tr '\n' '\0' | xargs -0 ninja -t query > ninja_queries.txt
+
+ninja -t commands chrome chromedriver > build_commands.txt
 
 # Regenerate header dependencies from .ninja_deps
 ninja -t deps > deps.txt

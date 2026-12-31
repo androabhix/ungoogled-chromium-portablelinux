@@ -206,7 +206,7 @@ setup_toolchain() {
 gn_gen() {
 	cd "${_src_dir}"
 	./tools/gn/bootstrap/bootstrap.py -o out/Default/gn --skip-generate-buildfiles
-	./out/Default/gn gen out/Default --fail-on-unused-args
+	./out/Default/gn gen out/Default --fail-on-unused-args --tracelog=out/Default/gn_trace.json --time -v > out/Default/gn_gen.log 2>&1
 }
 
 maybe_build() {
