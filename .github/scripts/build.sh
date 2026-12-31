@@ -75,8 +75,8 @@ else
             -T out/Default/archive_files.txt \
             gn_desc.json \
             gn_args_list.txt \
-	    gn_gen.log \
-	    gn_trace.json \
+            gn_gen.log \
+            gn_trace.json \
             ninja_build.log \
             build_commands.txt \
             deps.txt \
@@ -97,8 +97,8 @@ else
         # Remove uncompressed dump files after archiving to free runner disk space
         rm -f out/Default/gn_desc.json \
               out/Default/gn_args_list.txt \
-	      out/Default/gn_gen.log \
-	      out/Default/gn_trace.json \
+              out/Default/gn_gen.log \
+              out/Default/gn_trace.json \
               out/Default/ninja_build.log \
               out/Default/build_commands.txt \
               out/Default/deps.txt \
