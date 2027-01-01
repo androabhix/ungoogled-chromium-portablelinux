@@ -23,9 +23,18 @@ RUN apt-get -y install bison clang clang-format cmake debhelper desktop-file-uti
   libjsoncpp-dev libkrb5-dev liblcms2-dev libminizip-dev libmodpbase64-dev libnspr4-dev libnss3-dev libopenjp2-7-dev\
   libopus-dev libpam0g-dev libpci-dev libpipewire-0.3-dev libpng-dev libpulse-dev libre2-dev libsnappy-dev libspeechd-dev\
   libudev-dev libusb-1.0-0-dev libva-dev libvpx-dev libwebp-dev libx11-xcb-dev libxcb-dri3-dev libxshmfence-dev libxslt1-dev\
-  libxss-dev libxt-dev libxtst-dev mesa-common-dev ninja-build pkg-config python3-httplib2 python3-jinja2 python3-pyparsing\
+  libxss-dev libxt-dev libxtst-dev mesa-common-dev pkg-config python3-httplib2 python3-jinja2 python3-pyparsing\
   python3-setuptools python3-six python3-xcbgen python-is-python3 qtbase5-dev rsync sudo uuid-dev valgrind vim wdiff x11-apps\
   xcb-proto xfonts-base xvfb xz-utils yasm
+
+# install ninja-build 1.13.2+ from Debian testing (forky) while keeping everything else on trixie
+RUN printf "Types: deb\nURIs: https://deb.debian.org/debian\nSuites: forky\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n" > /etc/apt/sources.list.d/forky.sources && \
+    printf "Package: *\nPin: release n=forky\nPin-Priority: 100\n\nPackage: ninja-build\nPin: release n=forky\nPin-Priority: 990\n" > /etc/apt/preferences.d/ninja-forky && \
+    apt-get update && \
+    apt-get install -y ninja-build/forky && \
+    ninja --version && \
+    rm -rf /var/lib/apt/lists/*
+
 
 # create builder user
 RUN groupadd -g 1000 builder && useradd -d /home/builder -g 1000 -u 1000 -m builder
